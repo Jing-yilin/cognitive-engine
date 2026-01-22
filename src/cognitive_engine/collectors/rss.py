@@ -20,6 +20,9 @@ class RSSCollector(BaseCollector):
             items = await self._fetch_feed(url, name)
             results.extend(items)
         
+        # Apply date range filter
+        results = self.filter_by_date_range(results)
+        
         return [self.normalize(r) for r in results]
     
     async def _fetch_feed(self, url: str, feed_name: str) -> list[dict]:
@@ -32,13 +35,16 @@ class RSSCollector(BaseCollector):
             return []
     
     def _parse_feed(self, xml_data: str, feed_name: str) -> list[dict]:
-        """Parse RSS/Atom feed"""
+        """Parse RSS/Atom/RDF feed"""
         items = []
         
         try:
             root = ET.fromstring(xml_data)
             
-            if root.tag == "rss" or root.find("channel") is not None:
+            # Check for RDF format (Nature uses this)
+            if "RDF" in root.tag or root.tag.endswith("}RDF"):
+                items = self._parse_rdf(root, feed_name)
+            elif root.tag == "rss" or root.find("channel") is not None:
                 items = self._parse_rss(root, feed_name)
             elif "atom" in root.tag.lower() or root.find("{http://www.w3.org/2005/Atom}entry") is not None:
                 items = self._parse_atom(root, feed_name)
@@ -49,6 +55,43 @@ class RSSCollector(BaseCollector):
             print(f"[rss] Parse error for {feed_name}: {e}")
         
         return items[:20]
+    
+    def _parse_rdf(self, root: ET.Element, feed_name: str) -> list[dict]:
+        """Parse RDF/RSS 1.0 format (used by Nature)"""
+        items = []
+        ns = {
+            "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+            "rss": "http://purl.org/rss/1.0/",
+            "dc": "http://purl.org/dc/elements/1.1/",
+            "prism": "http://prismstandard.org/namespaces/basic/2.0/",
+        }
+        
+        # Find items in RDF format
+        for item in root.findall("rss:item", ns):
+            title = item.find("rss:title", ns)
+            link = item.find("rss:link", ns)
+            description = item.find("rss:description", ns)
+            dc_date = item.find("dc:date", ns)
+            dc_creator = item.find("dc:creator", ns)
+            
+            link_url = link.text if link is not None else ""
+            
+            items.append({
+                "id": f"{feed_name}_{hash(link_url or (title.text if title is not None else '')) % 10000000}",
+                "type": "article",
+                "title": self._clean_text(title.text if title is not None else ""),
+                "content": self._clean_html(description.text if description is not None else ""),
+                "url": link_url,
+                "author": self._clean_text(dc_creator.text if dc_creator is not None else feed_name),
+                "author_url": "",
+                "score": 0,
+                "score_type": "",
+                "tags": [feed_name],
+                "created_at": dc_date.text if dc_date is not None else "",
+                "raw": {"feed": feed_name},
+            })
+        
+        return items
     
     def _parse_rss(self, root: ET.Element, feed_name: str) -> list[dict]:
         """Parse RSS 2.0 format with content:encoded support"""

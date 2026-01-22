@@ -30,9 +30,17 @@ class ArxivCollector(BaseCollector):
     async def _search_category(self, category: str, max_results: int, sort_by: str) -> list[dict]:
         """Search papers in a category"""
         try:
+            # Build query with optional date range
+            query = f"cat:{category}"
+            
             url = f"{ARXIV_API}?search_query=cat:{category}&sortBy={sort_by}&sortOrder=descending&max_results={max_results}"
             xml_data = await self.http.get(url)
-            return self._parse_response(xml_data, category)
+            papers = self._parse_response(xml_data, category)
+            
+            # Additional date filtering since arXiv date search can be imprecise
+            papers = self.filter_by_date_range(papers)
+            
+            return papers
         except Exception as e:
             print(f"[arxiv] Error searching {category}: {e}")
             return []

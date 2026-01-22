@@ -1,10 +1,11 @@
 """Base collector class"""
 from abc import ABC, abstractmethod
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import asyncio
 from typing import Callable, Any
 
 from ..utils.http import HTTPClient
+from ..utils.storage import parse_date
 
 
 class BaseCollector(ABC):
@@ -16,6 +17,36 @@ class BaseCollector(ABC):
         self.config = config
         self.http = http
         self.settings = settings or {}
+        # Date range for historical collection
+        self.date_from: str | None = None
+        self.date_to: str | None = None
+    
+    def set_date_range(self, date_from: str | None, date_to: str | None):
+        """Set date range for filtering collected items"""
+        self.date_from = date_from
+        self.date_to = date_to
+    
+    def is_in_date_range(self, item: dict) -> bool:
+        """Check if item's created_at is within date range"""
+        if not self.date_from and not self.date_to:
+            return True
+        
+        item_date = parse_date(item.get("created_at", ""))
+        if not item_date:
+            return True  # Keep items without dates
+        
+        if self.date_from and item_date < self.date_from:
+            return False
+        if self.date_to and item_date > self.date_to:
+            return False
+        
+        return True
+    
+    def filter_by_date_range(self, items: list[dict]) -> list[dict]:
+        """Filter items by date range"""
+        if not self.date_from and not self.date_to:
+            return items
+        return [i for i in items if self.is_in_date_range(i)]
     
     @abstractmethod
     async def collect(self) -> list[dict]:

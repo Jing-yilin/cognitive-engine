@@ -27,6 +27,9 @@ class GitHubCollector(BaseCollector):
                         seen.add(repo_id)
                         repos.append(repo)
         
+        # Apply date range filter
+        repos = self.filter_by_date_range(repos)
+        
         # Concurrently fetch READMEs
         readme_tasks = [self._get_readme(repo["title"]) for repo in repos]
         readmes = await asyncio.gather(*readme_tasks, return_exceptions=True)

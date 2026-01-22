@@ -3,6 +3,51 @@ import json
 import re
 from pathlib import Path
 from datetime import datetime
+from collections import defaultdict
+
+
+def parse_date(date_str: str) -> str | None:
+    """Parse various date formats to YYYY-MM-DD"""
+    if not date_str:
+        return None
+    
+    # Already in correct format
+    if re.match(r'^\d{4}-\d{2}-\d{2}$', date_str):
+        return date_str
+    
+    # ISO format: 2026-01-21T12:00:00Z or 2026-01-21T12:00:00+00:00
+    iso_match = re.match(r'^(\d{4}-\d{2}-\d{2})T', date_str)
+    if iso_match:
+        return iso_match.group(1)
+    
+    # Twitter format: "Thu Dec 18 12:12:03 +0000 2025"
+    twitter_match = re.match(r'\w{3} (\w{3}) (\d{1,2}) [\d:]+ \+\d{4} (\d{4})', date_str)
+    if twitter_match:
+        month_str, day, year = twitter_match.groups()
+        try:
+            month_num = datetime.strptime(month_str, "%b").month
+            return f"{year}-{month_num:02d}-{int(day):02d}"
+        except:
+            pass
+    
+    # RFC 2822 format: "Mon, 21 Jan 2026 12:00:00 GMT"
+    rfc_match = re.match(r'\w{3}, (\d{1,2}) (\w{3}) (\d{4})', date_str)
+    if rfc_match:
+        day, month_str, year = rfc_match.groups()
+        try:
+            month_num = datetime.strptime(month_str, "%b").month
+            return f"{year}-{month_num:02d}-{int(day):02d}"
+        except:
+            pass
+    
+    # Try common formats
+    for fmt in ["%Y-%m-%d", "%Y/%m/%d", "%d %b %Y", "%B %d, %Y"]:
+        try:
+            return datetime.strptime(date_str[:20], fmt).strftime("%Y-%m-%d")
+        except:
+            continue
+    
+    return None
 
 
 class Storage:
@@ -31,32 +76,45 @@ class Storage:
         """Check if content should be saved as separate file"""
         return len(content) >= self.content_threshold
     
-    def save(self, source: str, items: list[dict], date: str | None = None) -> Path:
-        """Save items to JSON file"""
-        if date is None:
-            date = datetime.now().strftime("%Y-%m-%d")
-        
+    def save(self, source: str, items: list[dict], date: str | None = None) -> list[Path]:
+        """Save items to JSON files, grouped by content publish date"""
         source_dir = self.data_dir / source
         source_dir.mkdir(parents=True, exist_ok=True)
         
-        filepath = source_dir / f"{date}.json"
+        # Group items by their publish date
+        items_by_date = defaultdict(list)
+        fallback_date = date or datetime.now().strftime("%Y-%m-%d")
         
-        existing = []
-        if filepath.exists():
-            try:
-                with open(filepath, "r") as f:
-                    existing = json.load(f)
-            except:
-                existing = []
+        for item in items:
+            # Try to get date from created_at field
+            item_date = parse_date(item.get("created_at", ""))
+            if not item_date:
+                item_date = fallback_date
+            items_by_date[item_date].append(item)
         
-        existing_ids = {item["id"] for item in existing}
-        new_items = [item for item in items if item["id"] not in existing_ids]
-        all_items = existing + new_items
+        # Save each date's items to separate files
+        saved_files = []
+        for item_date, date_items in items_by_date.items():
+            filepath = source_dir / f"{item_date}.json"
+            
+            existing = []
+            if filepath.exists():
+                try:
+                    with open(filepath, "r") as f:
+                        existing = json.load(f)
+                except:
+                    existing = []
+            
+            existing_ids = {item["id"] for item in existing}
+            new_items = [item for item in date_items if item["id"] not in existing_ids]
+            
+            if new_items:
+                all_items = existing + new_items
+                with open(filepath, "w") as f:
+                    json.dump(all_items, f, ensure_ascii=False, indent=2)
+                saved_files.append(filepath)
         
-        with open(filepath, "w") as f:
-            json.dump(all_items, f, ensure_ascii=False, indent=2)
-        
-        return filepath
+        return saved_files
     
     def load(self, source: str, date: str | None = None) -> list[dict]:
         """Load items from JSON file"""

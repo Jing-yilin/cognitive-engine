@@ -1,45 +1,421 @@
 # Cognitive Engine - Information Sources Configuration
+# 认知引擎信息源配置
 
-# ===== GitHub Trending =====
+# =====================================================
+# Twitter / X
+# API: twitterapi.io (需要 TWITTER_API_KEY)
+# =====================================================
+twitter:
+  # 关注的账号 - AI/ML 领域核心人物
+  accounts:
+    # === AI 研究领军人物 ===
+    - username: "karpathy"       # Andrej Karpathy - 前 Tesla AI 负责人
+    - username: "ylecun"         # Yann LeCun - Meta AI 首席科学家
+    - username: "sama"           # Sam Altman - OpenAI CEO
+    - username: "AndrewYNg"      # Andrew Ng - DeepLearning.AI
+    - username: "DarioAmodei"    # Dario Amodei - Anthropic CEO
+    - username: "jackclarkSF"    # Jack Clark - Anthropic 联创
+    - username: "drfeifei"       # 李飞飞 - 斯坦福 AI Lab
+    - username: "lexfridman"     # Lex Fridman - AI 播客
+    - username: "chipro"         # Chip Huyen - AI Engineering
+    - username: "dwarkesh_sp"    # Dwarkesh Patel - 播客
+    
+    # === VC & 创业 ===
+    - username: "paulg"          # Paul Graham - YC 创始人
+    - username: "naval"          # Naval Ravikant - AngelList
+    - username: "pmarca"         # Marc Andreessen - a16z
+    - username: "chamath"        # Chamath Palihapitiya
+    - username: "DavidSacks"     # David Sacks - Craft Ventures
+    - username: "jason"          # Jason Calacanis
+    - username: "friedberg"      # David Friedberg
+    - username: "eladgil"        # Elad Gil
+    
+    # === 实战专家 ===
+    - username: "swyx"           # Shawn Wang - AI 工程实践
+    - username: "emollick"       # Ethan Mollick - 沃顿商学院 AI 研究
+    - username: "jeremyphoward"  # Jeremy Howard - fast.ai 创始人
+    
+    # === 产品/工程 ===
+    - username: "lennysan"       # Lenny Rachitsky - 产品管理
+    - username: "GergelyOrosz"   # Pragmatic Engineer
+    - username: "benthompson"    # Stratechery
+    - username: "alexxubyte"     # ByteByteGo
+    
+    # === 创作者/Solopreneur ===
+    - username: "SahilBloom"     # 个人成长
+    - username: "shaneparrish"   # Farnam Street
+    - username: "thejustinwelsh" # $10M Solopreneur
+    - username: "dickiebush"     # Ship 30 for 30
+    - username: "thedankoe"      # Dan Koe
+    - username: "david_perell"   # Write of Passage
+    - username: "packyM"         # Not Boring
+    - username: "tferriss"       # Tim Ferriss
+    - username: "stephsmithio"   # NVIDIA Growth
+    
+    # === 中文 AI 博主 ===
+    - username: "dotey"          # 宝玉 - AI 译者
+    - username: "oran_ge"        # 橙皮书
+    - username: "op7418"         # 歸藏
+    - username: "vista8"         # AI 开发
+    - username: "hylarucoder"    # AI 编程
+    - username: "yetone"         # AI 产品
+    
+    # === AI 工具 & 产品 ===
+    - username: "OpenAI"         # OpenAI 官方
+    - username: "AnthropicAI"    # Anthropic 官方
+    - username: "GoogleDeepMind" # DeepMind 官方
+    - username: "huggingface"    # Hugging Face 官方
+    
+    # === 独立开发者 & 工程师 ===
+    - username: "levelsio"       # Pieter Levels - 独立开发者
+    - username: "simonw"         # Simon Willison - sqlite/datasette 作者
+    - username: "mitchellh"      # Mitchell Hashimoto - HashiCorp 联创
+    - username: "natfriedman"    # Nat Friedman - 前 GitHub CEO
+    
+  # 关键词搜索
+  searches:
+    - query: "AI agents"
+      min_likes: 300
+    - query: "LLM breakthrough"
+      min_likes: 200
+    - query: "Claude 3"
+      min_likes: 200
+    - query: "GPT-5"
+      min_likes: 300
+    - query: "AI coding"
+      min_likes: 200
+
+# =====================================================
+# YouTube
+# API: YouTube Data API v3 + TranscriptAPI (需要 YOUTUBE_API_KEY, TRANSCRIPTAPI_KEY)
+# =====================================================
+youtube:
+  channels:
+    # === AI/ML 教育 ===
+    - id: "UCXUPKJO5MZQN11PqgIvyuvQ"
+      name: "Andrej Karpathy"
+    - id: "UCYO_jab_esuFRV4b17AJtAw"
+      name: "3Blue1Brown"
+    - id: "UCcIXc5mJsHVYTZR1maL5l9w"
+      name: "Yannic Kilcher"
+    - id: "UCZgt6AzoyjslHTC9dz0UoTw"
+      name: "ByteByteGo"
+    - id: "UCtYLUTtgS3k1Fg4y5tAhLbw"
+      name: "StatQuest"
+    - id: "UCX7Y2qWriXpqocG97SFW2OQ"
+      name: "Jeremy Howard"
+    - id: "UCr8O8l5cCX85Oem1d18EezQ"
+      name: "Sebastian Raschka"
+    - id: "UC0RhatS1pyxInC00YKjjBqQ"
+      name: "Two Minute Papers"
+    - id: "UCNJ1Ymd5yFuUPtn21xtRbbw"
+      name: "AI Explained"
+    
+    # === 技术访谈 & 播客 ===
+    - id: "UCSHZKyawb77ixDdsGog4iWA"
+      name: "Lex Fridman"
+    - id: "UC4JX40jDee_tINbkjycV4Sg"
+      name: "Tech Lead"
+    - id: "UCSI7h9hydQ40K5MJHnCrQvw"
+      name: "No Priors"
+    - id: "UC3HPbvB6f58X_7SMIp6OPYw"
+      name: "Dwarkesh Patel"
+    - id: "UCWr0mx597DnSGLFk1WfvSkQ"
+      name: "Acquired"
+    - id: "UC6t1O76G0jYXOAoYCm153dA"
+      name: "Lenny's Podcast"
+    
+    # === 创业 ===
+    - id: "UCcefcZRL2oaA_uBNeo5UOWg"
+      name: "Y Combinator"
+    - id: "UC9cn0TuPq4dnbTY-CBsm8XA"
+      name: "a16z"
+    
+    # === 开发者向 ===
+    - id: "UCsBjURrPoezykLs9EqgamOA"
+      name: "Fireship"
+    - id: "UC8butISFwT-Wl7EV0hUK0BQ"
+      name: "freeCodeCamp"
+    - id: "UCW5YeuERMmlnqo4oq8vwUpg"
+      name: "The Net Ninja"
+    - id: "UCfzlCWGWYyIQ0aLC5w48gBQ"
+      name: "sentdex"
+    
+    # === 大学公开课 ===
+    - id: "UCEBb1b_L6zDS3xTUrIALZOw"
+      name: "MIT OpenCourseWare"
+    - id: "UCBa5G_ESCn8Yd4vw5U-gIcg"
+      name: "Stanford Online"
+    
+    # === 中文频道 ===
+    - id: "UC4dtpugIYK56S_7btf5a-iQ"
+      name: "林亦LYi"
+    - id: "UCddiUEpeqJcYeBxX1IVBKvQ"
+      name: "老石谈芯"
+
+# =====================================================
+# Reddit
+# API: reddit.com JSON API (无需认证)
+# =====================================================
+reddit:
+  subreddits:
+    # === AI/ML ===
+    - name: "MachineLearning"
+      min_score: 100
+    - name: "LocalLLaMA"
+      min_score: 50
+    - name: "artificial"
+      min_score: 100
+    - name: "ChatGPT"
+      min_score: 200
+    - name: "ClaudeAI"
+      min_score: 50
+    - name: "singularity"
+      min_score: 150
+    - name: "deeplearning"
+      min_score: 50
+    
+    # === 编程 & 技术 ===
+    - name: "programming"
+      min_score: 200
+    - name: "Python"
+      min_score: 150
+    - name: "rust"
+      min_score: 100
+    - name: "typescript"
+      min_score: 100
+    - name: "golang"
+      min_score: 100
+    - name: "webdev"
+      min_score: 150
+    - name: "devops"
+      min_score: 100
+    - name: "selfhosted"
+      min_score: 100
+    
+    # === 创业 & 产品 ===
+    - name: "startups"
+      min_score: 100
+    - name: "SaaS"
+      min_score: 50
+    - name: "Entrepreneur"
+      min_score: 150
+    - name: "SideProject"
+      min_score: 50
+    
+    # === 科技前沿 ===
+    - name: "technology"
+      min_score: 500
+    - name: "Futurology"
+      min_score: 200
+
+# =====================================================
+# Product Hunt
+# API: ProductHunt GraphQL API (需要 PRODUCTHUNT_API_KEY)
+# =====================================================
+producthunt:
+  min_votes: 50
+  featured_only: true
+  topics:
+    - "artificial-intelligence"
+    - "developer-tools"
+    - "productivity"
+    - "open-source"
+
+# =====================================================
+# GitHub Trending
+# API: 抓取 github.com/trending (无需认证)
+# =====================================================
 github:
   languages:
-    - ""
+    - ""           # 所有语言
     - "python"
     - "typescript"
+    - "javascript"
     - "rust"
+    - "go"
+    - "swift"
   since:
     - "daily"
+    - "weekly"
+  # 关注特定仓库的 Release
+  watch_repos:
+    - "langchain-ai/langchain"
+    - "openai/openai-python"
+    - "anthropics/anthropic-sdk-python"
+    - "huggingface/transformers"
+    - "microsoft/autogen"
+    - "run-llama/llama_index"
 
-# ===== Hacker News =====
+# =====================================================
+# Hacker News
+# API: Firebase API (最新) + Algolia API (历史查询)
+# =====================================================
 hackernews:
   endpoints:
     - "topstories"
     - "beststories"
+    - "newstories"
   min_score: 100
-  max_items: 50
+  max_items: 100
+  # 历史查询时使用 Algolia API
+  # 支持 --from/--to 日期范围过滤
 
-# ===== RSS/Newsletter =====
+# =====================================================
+# RSS / Newsletter / Blog
+# API: 标准 RSS/Atom (无需认证)
+# =====================================================
 rss:
   feeds:
-    # AI/Tech
+    # === 技术新闻 ===
     - url: "https://news.ycombinator.com/rss"
       name: "Hacker News"
+    - url: "https://www.techmeme.com/feed.xml"
+      name: "Techmeme"
+    - url: "https://lobste.rs/rss"
+      name: "Lobsters"
+    
+    # === AI Newsletter ===
+    - url: "https://importai.substack.com/feed"
+      name: "Import AI (Jack Clark)"
     - url: "https://www.latent.space/feed"
       name: "Latent Space"
+    - url: "https://tldr.tech/api/rss/ai"
+      name: "TLDR AI"
+    - url: "https://buttondown.email/ainews/rss"
+      name: "AI News"
     
-    # Science
+    # === Podcast ===
+    - url: "https://feeds.simplecast.com/JGE3yC0V"
+      name: "a16z Podcast"
+    
+    # === 付费 Newsletter (部分免费) ===
+    - url: "https://www.lennysnewsletter.com/feed"
+      name: "Lenny's Newsletter"
+    - url: "https://stratechery.com/feed/"
+      name: "Stratechery"
+    - url: "https://www.notboring.co/feed"
+      name: "Not Boring"
+    - url: "https://blog.pragmaticengineer.com/rss/"
+      name: "Pragmatic Engineer"
+    - url: "https://blog.bytebytego.com/feed"
+      name: "ByteByteGo"
+    
+    # === AI/ML 博客 ===
+    - url: "https://lilianweng.github.io/index.xml"
+      name: "Lilian Weng (OpenAI)"
+    - url: "https://jalammar.github.io/feed"
+      name: "Jay Alammar"
+    - url: "https://colah.github.io/rss.xml"
+      name: "Chris Olah"
+    - url: "https://karpathy.github.io/feed.xml"
+      name: "Andrej Karpathy Blog"
+    - url: "https://huyenchip.com/feed.xml"
+      name: "Chip Huyen"
+    - url: "https://bair.berkeley.edu/blog/feed.xml"
+      name: "BAIR Blog"
+    
+    # === 技术博客 ===
+    - url: "https://simonwillison.net/atom/everything/"
+      name: "Simon Willison"
+    - url: "https://martinfowler.com/feed.atom"
+      name: "Martin Fowler"
+    - url: "https://www.joelonsoftware.com/feed/"
+      name: "Joel on Software"
+    - url: "https://research.swtch.com/feed.atom"
+      name: "Russ Cox (Go)"
+    
+    # === 科学杂志 ===
     - url: "https://www.quantamagazine.org/feed/"
       name: "Quanta Magazine"
+    - url: "https://www.nature.com/nature.rss"
+      name: "Nature"
+    - url: "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=science"
+      name: "Science"
     
-    # Tech Blogs
-    - url: "https://netflixtechblog.com/feed"
+    # === AI 公司博客 ===
+    - url: "https://openai.com/blog/rss.xml"
+      name: "OpenAI Blog"
+    - url: "https://research.google/blog/rss/"
+      name: "Google AI Blog"
+    - url: "https://huggingface.co/blog/feed.xml"
+      name: "Hugging Face Blog"
+    - url: "https://deepmind.google/blog/rss.xml"
+      name: "DeepMind Blog"
+    
+    # === 大厂工程博客 ===
+    - url: "https://blog.research.google/feeds/posts/default"
+      name: "Google Research Blog"
+    - url: "https://engineering.fb.com/feed/"
+      name: "Meta Engineering"
+    - url: "https://medium.com/feed/netflix-techblog"
       name: "Netflix Tech Blog"
+    - url: "https://blog.cloudflare.com/rss/"
+      name: "Cloudflare Blog"
+    - url: "https://github.blog/feed/"
+      name: "GitHub Blog"
+    - url: "https://aws.amazon.com/blogs/aws/feed/"
+      name: "AWS Blog"
 
-# ===== arXiv =====
+    - url: "https://slack.engineering/feed/"
+      name: "Slack Engineering"
+    - url: "https://stripe.com/blog/feed.rss"
+      name: "Stripe Blog"
+    - url: "https://medium.com/feed/airbnb-engineering"
+      name: "Airbnb Engineering"
+    - url: "https://engineering.atspotify.com/feed/"
+      name: "Spotify Engineering"
+    
+    # === 中文博客 ===
+    - url: "https://www.ruanyifeng.com/blog/atom.xml"
+      name: "阮一峰的网络日志"
+    - url: "https://coolshell.cn/feed"
+      name: "酷壳 (CoolShell)"
+
+# =====================================================
+# arXiv
+# API: arXiv API (无需认证)
+# =====================================================
 arxiv:
   categories:
-    - "cs.AI"
-    - "cs.LG"
-    - "cs.CL"
-  max_results: 30
-  sort_by: "submittedDate"
+    # === 核心 AI/ML ===
+    - "cs.AI"    # Artificial Intelligence
+    - "cs.LG"    # Machine Learning
+    - "cs.CL"    # Computation and Language (NLP)
+    - "cs.CV"    # Computer Vision
+    - "cs.NE"    # Neural and Evolutionary Computing
+    - "cs.RO"    # Robotics
+    
+    # === 相关领域 ===
+    - "cs.IR"    # Information Retrieval
+    - "cs.HC"    # Human-Computer Interaction
+    - "stat.ML"  # Statistics - Machine Learning
+    
+  max_results: 50
+  sort_by: "submittedDate"  # 或 "relevance", "lastUpdatedDate"
+  
+  # 关键词过滤 (可选，需实现)
+  # keywords:
+  #   - "large language model"
+  #   - "transformer"
+  #   - "diffusion"
+  #   - "reinforcement learning"
+
+# =====================================================
+# 全局设置
+# =====================================================
+settings:
+  # HTTP 请求设置
+  http_timeout: 30
+  max_concurrent_requests: 10
+  retry_count: 3
+  
+  # 存储设置
+  data_dir: "data"
+  content_min_length: 2000  # 保存为 MD 的最小内容长度
+  
+  # 去重设置
+  dedup_retention_days: 90
+  
+  # 收集设置
+  max_concurrent_collectors: 5

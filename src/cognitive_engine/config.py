@@ -26,6 +26,8 @@ def load_config(config_dir: Path | None = None) -> dict:
         "transcript_api_key": os.getenv("TRANSCRIPTAPI_KEY", ""),
         "twitter_api_key": os.getenv("TWITTER_API_KEY", ""),
         "producthunt_api_key": os.getenv("PRODUCTHUNT_API_KEY", ""),
+        "youtube_api_key": os.getenv("YOUTUBE_API_KEY", ""),
+        "reddit_api_key": os.getenv("REDDIT_API_KEY", ""),
         "max_concurrent_collectors": int(os.getenv("MAX_CONCURRENT_COLLECTORS", "5")),
         "max_concurrent_requests": int(os.getenv("MAX_CONCURRENT_REQUESTS", "50")),
         "http_timeout": int(os.getenv("HTTP_TIMEOUT", "30")),

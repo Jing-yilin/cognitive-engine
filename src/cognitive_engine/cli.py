@@ -1,7 +1,7 @@
 """Command line interface"""
 import asyncio
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from .config import load_config, get_data_dir
@@ -10,9 +10,18 @@ from .utils import Storage, Deduplicator, HTTPClient
 from .runner import run_collectors_concurrent
 
 
-async def run(only: list[str] | None = None, check: bool = False, concurrent: int = 5):
+async def run(
+    only: list[str] | None = None,
+    check: bool = False,
+    concurrent: int = 5,
+    date_from: str | None = None,
+    date_to: str | None = None,
+):
     """Main async entry point"""
-    print(f"[cognitive-engine] Starting at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    date_info = ""
+    if date_from or date_to:
+        date_info = f" (range: {date_from or '*'} to {date_to or '*'})"
+    print(f"[cognitive-engine] Starting at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}{date_info}")
     
     config = load_config()
     sources = config["sources"]
@@ -83,7 +92,9 @@ async def run(only: list[str] | None = None, check: bool = False, concurrent: in
             dedup,
             http,
             settings,
-            max_concurrent=concurrent
+            max_concurrent=concurrent,
+            date_from=date_from,
+            date_to=date_to
         )
     
     # Save dedup index
@@ -114,9 +125,12 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  cognitive-engine --check           Check configuration
-  cognitive-engine --only github     Run only GitHub collector
-  cognitive-engine --concurrent 10   Run with 10 concurrent collectors
+  cognitive-engine --check                   Check configuration
+  cognitive-engine --only github             Run only GitHub collector
+  cognitive-engine --concurrent 10           Run with 10 concurrent collectors
+  cognitive-engine --date 2026-01-20         Collect for a specific date
+  cognitive-engine --from 2025-10-22         Collect from date to now
+  cognitive-engine --from 2025-10-22 --to 2026-01-22  Collect date range
         """
     )
     parser.add_argument(
@@ -136,9 +150,40 @@ Examples:
         default=5,
         help="Max concurrent collectors (default: 5)"
     )
+    parser.add_argument(
+        "--date", "-d",
+        type=str,
+        help="Collect for a specific date (YYYY-MM-DD)"
+    )
+    parser.add_argument(
+        "--from",
+        dest="date_from",
+        type=str,
+        help="Start date for historical collection (YYYY-MM-DD)"
+    )
+    parser.add_argument(
+        "--to",
+        dest="date_to",
+        type=str,
+        help="End date for historical collection (YYYY-MM-DD)"
+    )
     
     args = parser.parse_args()
-    asyncio.run(run(only=args.only, check=args.check, concurrent=args.concurrent))
+    
+    # Handle --date shortcut (single day)
+    date_from = args.date_from
+    date_to = args.date_to
+    if args.date:
+        date_from = args.date
+        date_to = args.date
+    
+    asyncio.run(run(
+        only=args.only,
+        check=args.check,
+        concurrent=args.concurrent,
+        date_from=date_from,
+        date_to=date_to
+    ))
 
 
 if __name__ == "__main__":

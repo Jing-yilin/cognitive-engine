@@ -17,13 +17,23 @@ async def run_single_collector(
     dedup: Deduplicator,
     http: HTTPClient,
     settings: dict,
+    date_from: str | None = None,
+    date_to: str | None = None,
 ) -> dict:
     """Run a single collector"""
-    print(f"[{name}] Starting collection...")
+    date_info = ""
+    if date_from or date_to:
+        date_info = f" ({date_from or '*'} to {date_to or '*'})"
+    print(f"[{name}] Starting collection{date_info}...")
     start = datetime.now()
     
     try:
         collector = collector_class(config, http, settings)
+        
+        # Set date range for historical collection
+        if date_from or date_to:
+            collector.set_date_range(date_from, date_to)
+        
         items = await collector.collect()
         
         # Filter new items
@@ -83,6 +93,8 @@ async def run_collectors_concurrent(
     http: HTTPClient,
     settings: dict,
     max_concurrent: int = 5,
+    date_from: str | None = None,
+    date_to: str | None = None,
 ) -> list[dict]:
     """Run multiple collectors concurrently"""
     semaphore = asyncio.Semaphore(max_concurrent)
@@ -91,7 +103,8 @@ async def run_collectors_concurrent(
         async with semaphore:
             return await run_single_collector(
                 name, collector_class, config,
-                storage, dedup, http, settings
+                storage, dedup, http, settings,
+                date_from=date_from, date_to=date_to
             )
     
     tasks = [
