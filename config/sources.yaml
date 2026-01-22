@@ -1,0 +1,45 @@
+# Cognitive Engine - Information Sources Configuration
+
+# ===== GitHub Trending =====
+github:
+  languages:
+    - ""
+    - "python"
+    - "typescript"
+    - "rust"
+  since:
+    - "daily"
+
+# ===== Hacker News =====
+hackernews:
+  endpoints:
+    - "topstories"
+    - "beststories"
+  min_score: 100
+  max_items: 50
+
+# ===== RSS/Newsletter =====
+rss:
+  feeds:
+    # AI/Tech
+    - url: "https://news.ycombinator.com/rss"
+      name: "Hacker News"
+    - url: "https://www.latent.space/feed"
+      name: "Latent Space"
+    
+    # Science
+    - url: "https://www.quantamagazine.org/feed/"
+      name: "Quanta Magazine"
+    
+    # Tech Blogs
+    - url: "https://netflixtechblog.com/feed"
+      name: "Netflix Tech Blog"
+
+# ===== arXiv =====
+arxiv:
+  categories:
+    - "cs.AI"
+    - "cs.LG"
+    - "cs.CL"
+  max_results: 30
+  sort_by: "submittedDate"
