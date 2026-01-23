@@ -1,4 +1,6 @@
-"""ProductHunt collector - uses ProductHunt GraphQL API"""
+"""ProductHunt collector - uses ProductHunt GraphQL API
+Collects daily leaderboard snapshot - each day's JSON contains that day's top products
+"""
 import os
 import asyncio
 from datetime import datetime, timezone, timedelta
@@ -22,14 +24,23 @@ class ProductHuntCollector(BaseCollector):
         min_votes = self.config.get("min_votes", 100)
         resolve_websites = self.config.get("resolve_websites", False)
         
-        # Get posts with date range (with pagination)
+        # Get current leaderboard (no date filter - we want today's ranking)
         posts = await self._get_posts(min_votes)
         
         # Optionally resolve redirect URLs to get real websites
         if resolve_websites and posts:
             await self._resolve_websites(posts)
         
-        return [self.normalize(p) for p in posts]
+        # Set created_at to today for storage grouping (daily snapshot)
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        normalized = []
+        for p in posts:
+            item = self.normalize(p)
+            item["raw"]["original_created_at"] = item["created_at"]
+            item["created_at"] = today  # Override for daily snapshot storage
+            normalized.append(item)
+        
+        return normalized
     
     async def _resolve_websites(self, posts: list[dict]):
         """Resolve ProductHunt redirect URLs to get real website URLs"""
@@ -72,10 +83,10 @@ class ProductHuntCollector(BaseCollector):
         return base
     
     async def _get_posts(self, min_votes: int = 100) -> list[dict]:
-        """Get posts with pagination, optionally filtered by date range"""
+        """Get current leaderboard posts with pagination"""
         all_posts = []
         cursor = None
-        max_pages = 10  # Limit to avoid infinite loops
+        max_pages = 10
         
         for _ in range(max_pages):
             posts, next_cursor, has_next = await self._fetch_page(min_votes, cursor)
@@ -88,15 +99,11 @@ class ProductHuntCollector(BaseCollector):
         return all_posts
     
     async def _fetch_page(self, min_votes: int, cursor: str | None = None) -> tuple[list[dict], str | None, bool]:
-        """Fetch a single page of posts"""
-        # Build arguments
+        """Fetch a single page of posts from current leaderboard"""
+        # Build arguments - no date filter, get current ranking
         args = ["first: 50"]
         if cursor:
             args.append(f'after: "{cursor}"')
-        if self.date_from:
-            args.append(f'postedAfter: "{self.date_from}T00:00:00Z"')
-        if self.date_to:
-            args.append(f'postedBefore: "{self.date_to}T23:59:59Z"')
         
         args_str = ", ".join(args)
         
