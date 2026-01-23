@@ -216,8 +216,9 @@ reddit:
 # API: ProductHunt GraphQL API (需要 PRODUCTHUNT_API_KEY)
 # =====================================================
 producthunt:
-  min_votes: 50
+  min_votes: 0
   featured_only: true
+  resolve_websites: true  # 解析重定向获取真实官网
   topics:
     - "artificial-intelligence"
     - "developer-tools"

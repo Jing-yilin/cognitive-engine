@@ -1,5 +1,7 @@
 """ProductHunt collector - uses ProductHunt GraphQL API"""
 import os
+import asyncio
+from datetime import datetime, timezone, timedelta
 from .base import BaseCollector
 
 PH_API_URL = "https://api.producthunt.com/v2/api/graphql"
@@ -18,14 +20,37 @@ class ProductHuntCollector(BaseCollector):
             return []
         
         min_votes = self.config.get("min_votes", 100)
+        resolve_websites = self.config.get("resolve_websites", False)
         
-        # Get today's posts
+        # Get posts with date range (with pagination)
         posts = await self._get_posts(min_votes)
         
-        # Apply date range filter
-        posts = self.filter_by_date_range(posts)
+        # Optionally resolve redirect URLs to get real websites
+        if resolve_websites and posts:
+            await self._resolve_websites(posts)
         
         return [self.normalize(p) for p in posts]
+    
+    async def _resolve_websites(self, posts: list[dict]):
+        """Resolve ProductHunt redirect URLs to get real website URLs"""
+        async def resolve_one(post: dict):
+            redirect_url = post.get("raw", {}).get("website", "")
+            if not redirect_url or "producthunt.com/r/" not in redirect_url:
+                return
+            try:
+                resp = await self.http.session.head(redirect_url, allow_redirects=True, timeout=10)
+                if resp.url and str(resp.url) != redirect_url:
+                    post["website"] = str(resp.url)
+            except:
+                pass
+        
+        # Resolve in parallel with limit
+        semaphore = asyncio.Semaphore(10)
+        async def limited_resolve(post):
+            async with semaphore:
+                await resolve_one(post)
+        
+        await asyncio.gather(*[limited_resolve(p) for p in posts])
     
     def normalize(self, item: dict) -> dict:
         base = super().normalize(item)
@@ -40,15 +65,50 @@ class ProductHuntCollector(BaseCollector):
         if parts:
             base["content"] = "\n".join(parts)
         
+        # Add resolved website if available
+        if item.get("website"):
+            base["raw"]["real_website"] = item["website"]
+        
         return base
     
     async def _get_posts(self, min_votes: int = 100) -> list[dict]:
-        """Get today's featured posts"""
-        query = """
-        query {
-            posts(first: 30) {
-                edges {
-                    node {
+        """Get posts with pagination, optionally filtered by date range"""
+        all_posts = []
+        cursor = None
+        max_pages = 10  # Limit to avoid infinite loops
+        
+        for _ in range(max_pages):
+            posts, next_cursor, has_next = await self._fetch_page(min_votes, cursor)
+            all_posts.extend(posts)
+            
+            if not has_next or not next_cursor:
+                break
+            cursor = next_cursor
+        
+        return all_posts
+    
+    async def _fetch_page(self, min_votes: int, cursor: str | None = None) -> tuple[list[dict], str | None, bool]:
+        """Fetch a single page of posts"""
+        # Build arguments
+        args = ["first: 50"]
+        if cursor:
+            args.append(f'after: "{cursor}"')
+        if self.date_from:
+            args.append(f'postedAfter: "{self.date_from}T00:00:00Z"')
+        if self.date_to:
+            args.append(f'postedBefore: "{self.date_to}T23:59:59Z"')
+        
+        args_str = ", ".join(args)
+        
+        query = f"""
+        query {{
+            posts({args_str}) {{
+                pageInfo {{
+                    hasNextPage
+                    endCursor
+                }}
+                edges {{
+                    node {{
                         id
                         name
                         tagline
@@ -58,25 +118,24 @@ class ProductHuntCollector(BaseCollector):
                         votesCount
                         commentsCount
                         createdAt
-                        makers {
+                        makers {{
                             name
                             username
-                        }
-                        topics(first: 5) {
-                            edges {
-                                node {
+                        }}
+                        topics(first: 5) {{
+                            edges {{
+                                node {{
                                     name
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+                                }}
+                            }}
+                        }}
+                    }}
+                }}
+            }}
+        }}
         """
         
         try:
-            import json
             resp = await self.http.session.post(
                 PH_API_URL,
                 json={"query": query},
@@ -87,9 +146,11 @@ class ProductHuntCollector(BaseCollector):
             )
             data = await resp.json()
             
-            posts = []
-            edges = data.get("data", {}).get("posts", {}).get("edges", [])
+            posts_data = data.get("data", {}).get("posts", {})
+            page_info = posts_data.get("pageInfo", {})
+            edges = posts_data.get("edges", [])
             
+            posts = []
             for edge in edges:
                 node = edge.get("node", {})
                 votes = node.get("votesCount", 0)
@@ -123,7 +184,7 @@ class ProductHuntCollector(BaseCollector):
                     },
                 })
             
-            return posts
+            return posts, page_info.get("endCursor"), page_info.get("hasNextPage", False)
         except Exception as e:
             print(f"[producthunt] Error getting posts: {e}")
-            return []
+            return [], None, False
