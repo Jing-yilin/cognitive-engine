@@ -1,6 +1,7 @@
 """arXiv collector"""
 import xml.etree.ElementTree as ET
 import re
+from datetime import datetime, timedelta
 from .base import BaseCollector
 
 ARXIV_API = "http://export.arxiv.org/api/query"
@@ -13,6 +14,13 @@ class ArxivCollector(BaseCollector):
         categories = self.config.get("categories", ["cs.AI", "cs.LG"])
         max_results = self.config.get("max_results", 50)
         sort_by = self.config.get("sort_by", "submittedDate")
+        
+        # arXiv has ~1 day delay, so default to yesterday if no date specified
+        date_offset = self.config.get("date_offset", -1)
+        if not self.date_from and not self.date_to and date_offset:
+            target_date = datetime.now() + timedelta(days=date_offset)
+            self.date_from = target_date.strftime("%Y-%m-%d")
+            self.date_to = target_date.strftime("%Y-%m-%d")
         
         results = []
         seen = set()

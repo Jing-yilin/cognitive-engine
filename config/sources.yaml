@@ -90,6 +90,8 @@ twitter:
 # API: YouTube Data API v3 + TranscriptAPI (需要 YOUTUBE_API_KEY, TRANSCRIPTAPI_KEY)
 # =====================================================
 youtube:
+  # 视频发布可能有延迟，date_offset=-1 表示默认收集昨天的视频
+  date_offset: -1
   channels:
     # === AI/ML 教育 ===
     - id: "UCXUPKJO5MZQN11PqgIvyuvQ"
@@ -161,11 +163,11 @@ reddit:
   subreddits:
     # === AI/ML ===
     - name: "MachineLearning"
-      min_score: 100
+      min_score: 15
     - name: "LocalLLaMA"
       min_score: 50
     - name: "artificial"
-      min_score: 100
+      min_score: 15
     - name: "ChatGPT"
       min_score: 200
     - name: "ClaudeAI"
@@ -181,21 +183,21 @@ reddit:
     - name: "Python"
       min_score: 150
     - name: "rust"
-      min_score: 100
+      min_score: 15
     - name: "typescript"
-      min_score: 100
+      min_score: 15
     - name: "golang"
-      min_score: 100
+      min_score: 15
     - name: "webdev"
       min_score: 150
     - name: "devops"
-      min_score: 100
+      min_score: 15
     - name: "selfhosted"
-      min_score: 100
+      min_score: 15
     
     # === 创业 & 产品 ===
     - name: "startups"
-      min_score: 100
+      min_score: 15
     - name: "SaaS"
       min_score: 50
     - name: "Entrepreneur"
@@ -256,7 +258,7 @@ hackernews:
     - "topstories"
     - "beststories"
     - "newstories"
-  min_score: 100
+  min_score: 15
   max_items: 100
   # 历史查询时使用 Algolia API
   # 支持 --from/--to 日期范围过滤
@@ -377,6 +379,8 @@ rss:
 # API: arXiv API (无需认证)
 # =====================================================
 arxiv:
+  # arXiv 论文有约1天延迟，date_offset=-1 表示默认收集昨天的论文
+  date_offset: -1
   categories:
     # === 核心 AI/ML ===
     - "cs.AI"    # Artificial Intelligence
@@ -419,3 +423,12 @@ settings:
   
   # 收集设置
   max_concurrent_collectors: 5
+
+# =====================================================
+# Hugging Face Daily Papers
+# =====================================================
+huggingface:
+  # 论文发布可能有延迟，date_offset=-1 表示默认收集昨天的论文
+  date_offset: -1
+  # 每日精选 AI/ML 论文，社区投票排序
+  enabled: true

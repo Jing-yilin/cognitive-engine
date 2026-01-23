@@ -1,6 +1,7 @@
 """YouTube collector - uses YouTube Data API + TranscriptAPI"""
 import os
 import asyncio
+from datetime import datetime, timedelta
 from .base import BaseCollector
 
 YOUTUBE_API_BASE = "https://www.googleapis.com/youtube/v3"
@@ -19,6 +20,13 @@ class YouTubeCollector(BaseCollector):
         if not self.api_key:
             print("[youtube] No YouTube API key configured, skipping")
             return []
+        
+        # YouTube videos may have delay, support date_offset config
+        date_offset = self.config.get("date_offset", 0)
+        if not self.date_from and not self.date_to and date_offset:
+            target_date = datetime.now() + timedelta(days=date_offset)
+            self.date_from = target_date.strftime("%Y-%m-%d")
+            self.date_to = target_date.strftime("%Y-%m-%d")
         
         results = []
         

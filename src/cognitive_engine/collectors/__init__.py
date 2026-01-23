@@ -8,6 +8,7 @@ from .twitter import TwitterCollector
 from .youtube import YouTubeCollector
 from .reddit import RedditCollector
 from .producthunt import ProductHuntCollector
+from .huggingface import HuggingFaceCollector
 
 __all__ = [
     "BaseCollector",
@@ -19,6 +20,7 @@ __all__ = [
     "YouTubeCollector",
     "RedditCollector",
     "ProductHuntCollector",
+    "HuggingFaceCollector",
 ]
 
 COLLECTORS = {
@@ -30,4 +32,5 @@ COLLECTORS = {
     "youtube": YouTubeCollector,
     "reddit": RedditCollector,
     "producthunt": ProductHuntCollector,
+    "huggingface": HuggingFaceCollector,
 }
