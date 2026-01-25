@@ -380,8 +380,8 @@ rss:
 # API: arXiv API (无需认证)
 # =====================================================
 arxiv:
-  # arXiv 论文有约1天延迟，date_offset=-1 表示默认收集昨天的论文
-  date_offset: -1
+  # 设为0表示不进行日期过滤，收集API返回的最新论文
+  date_offset: 0
   categories:
     # === 核心 AI/ML ===
     - "cs.AI"    # Artificial Intelligence
@@ -429,7 +429,7 @@ settings:
 # Hugging Face Daily Papers
 # =====================================================
 huggingface:
-  # 论文发布可能有延迟，date_offset=-1 表示默认收集昨天的论文
-  date_offset: -1
+  # 设为0表示不进行日期过滤，收集API返回的当日精选论文
+  date_offset: 0
   # 每日精选 AI/ML 论文，社区投票排序
   enabled: true
