@@ -14,7 +14,7 @@ class YouTubeCollector(BaseCollector):
     def __init__(self, config: dict, http, settings: dict | None = None):
         super().__init__(config, http, settings)
         self.api_key = (settings or {}).get("youtube_api_key", "") or os.environ.get("YOUTUBE_API_KEY", "")
-        self.transcript_api_key = (settings or {}).get("transcript_api_key", "") or os.environ.get("TRANSCRIPTAPI_KEY", "")
+        self.transcript_api_key = (settings or {}).get("transcript_api_key", "") or os.environ.get("TRANSCRIPT_API_KEY", "")
     
     async def collect(self) -> list[dict]:
         if not self.api_key:
@@ -65,45 +65,72 @@ class YouTubeCollector(BaseCollector):
             base["has_transcript"] = item.get("has_transcript", False)
         return base
     
-    async def _get_channel_videos(self, channel_id: str, channel_name: str, limit: int = 5) -> list[dict]:
-        """Get recent videos from a channel"""
+    async def _get_channel_videos(self, channel_id: str, channel_name: str, limit: int = 200) -> list[dict]:
+        """Get recent videos from a channel with pagination support"""
         try:
             # Get uploads playlist ID
             url = f"{YOUTUBE_API_BASE}/channels?part=contentDetails&id={channel_id}&key={self.api_key}"
             data = await self.http.get_json(url)
-            
+
             items = data.get("items", [])
             if not items:
                 return []
-            
+
             uploads_id = items[0].get("contentDetails", {}).get("relatedPlaylists", {}).get("uploads", "")
             if not uploads_id:
                 return []
-            
-            # Get videos from uploads playlist
-            url = f"{YOUTUBE_API_BASE}/playlistItems?part=snippet&playlistId={uploads_id}&maxResults={limit}&key={self.api_key}"
-            data = await self.http.get_json(url)
-            
+
+            # Get videos from uploads playlist with pagination
             videos = []
-            for item in data.get("items", []):
-                snippet = item.get("snippet", {})
-                video_id = snippet.get("resourceId", {}).get("videoId", "")
-                
-                videos.append({
-                    "id": video_id,
-                    "type": "video",
-                    "title": snippet.get("title", ""),
-                    "content": snippet.get("description", "")[:500],
-                    "url": f"https://youtube.com/watch?v={video_id}",
-                    "author": channel_name,
-                    "author_url": f"https://youtube.com/channel/{channel_id}",
-                    "score": 0,
-                    "score_type": "views",
-                    "tags": [channel_name],
-                    "created_at": snippet.get("publishedAt", ""),
-                    "raw": {"channel_id": channel_id},
-                })
-            
+            next_page_token = None
+            max_results_per_page = 50  # YouTube API max
+
+            # Calculate cutoff date if date_from is set (for efficiency)
+            cutoff_date = None
+            if self.date_from:
+                from ..utils.storage import parse_date
+                cutoff_date = parse_date(self.date_from)
+
+            while len(videos) < limit:
+                url = f"{YOUTUBE_API_BASE}/playlistItems?part=snippet&playlistId={uploads_id}&maxResults={max_results_per_page}&key={self.api_key}"
+                if next_page_token:
+                    url += f"&pageToken={next_page_token}"
+
+                data = await self.http.get_json(url)
+
+                for item in data.get("items", []):
+                    snippet = item.get("snippet", {})
+                    video_id = snippet.get("resourceId", {}).get("videoId", "")
+                    published_at = snippet.get("publishedAt", "")
+
+                    # Check if we've gone past the cutoff date
+                    if cutoff_date and published_at:
+                        from ..utils.storage import parse_date
+                        video_date = parse_date(published_at)
+                        if video_date and video_date < cutoff_date:
+                            # Stop pagination if we've gone past the date range
+                            return videos
+
+                    videos.append({
+                        "id": video_id,
+                        "type": "video",
+                        "title": snippet.get("title", ""),
+                        "content": snippet.get("description", "")[:500],
+                        "url": f"https://youtube.com/watch?v={video_id}",
+                        "author": channel_name,
+                        "author_url": f"https://youtube.com/channel/{channel_id}",
+                        "score": 0,
+                        "score_type": "views",
+                        "tags": [channel_name],
+                        "created_at": published_at,
+                        "raw": {"channel_id": channel_id},
+                    })
+
+                # Check if there are more pages
+                next_page_token = data.get("nextPageToken")
+                if not next_page_token:
+                    break
+
             return videos
         except Exception as e:
             print(f"[youtube] Error getting videos for {channel_name}: {e}")
