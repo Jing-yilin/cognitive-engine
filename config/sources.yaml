@@ -127,6 +127,12 @@ youtube:
     - id: "UC6t1O76G0jYXOAoYCm153dA"
       name: "Lenny's Podcast"
     
+    # === 长播客 & 访谈 ===
+    - id: "UCzQUP1qoWDoEbmsQxvdjxgQ"
+      name: "Joe Rogan Experience"
+    - id: "UCBJycsmduvYEL83R_U4JriQ"
+      name: "MKBHD (Marques Brownlee)"
+
     # === 创业 ===
     - id: "UCcefcZRL2oaA_uBNeo5UOWg"
       name: "Y Combinator"
