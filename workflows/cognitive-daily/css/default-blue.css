@@ -1,0 +1,277 @@
+/* 
+ * 认知日报 PDF 默认样式
+ * 
+ * 可以复制此文件创建自定义样式，例如：
+ *   cp default.css custom.css
+ * 
+ * 然后使用自定义样式：
+ *   python md_to_pdf.py daily.md --css css/custom.css
+ */
+
+/* ========== 页面设置 ========== */
+@page {
+    size: A4;
+    margin: 2.5cm 2cm;
+    
+    /* 页眉 */
+    @top-center {
+        content: string(title);
+        font-size: 9pt;
+        color: #999;
+    }
+    
+    /* 页脚 */
+    @bottom-right {
+        content: "第 " counter(page) " 页";
+        font-size: 9pt;
+        color: #999;
+    }
+}
+
+/* ========== 基础样式 ========== */
+body {
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.7;
+    color: #333;
+    text-align: justify;
+}
+
+/* ========== 标题样式 ========== */
+h1 {
+    string-set: title content();
+    font-size: 22pt;
+    font-weight: 600;
+    color: #1a1a1a;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 12px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    page-break-after: avoid;
+}
+
+h2 {
+    font-size: 16pt;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-top: 24px;
+    margin-bottom: 14px;
+    padding-left: 12px;
+    border-left: 4px solid #3498db;
+    page-break-after: avoid;
+}
+
+h3 {
+    font-size: 13pt;
+    font-weight: 600;
+    color: #34495e;
+    margin-top: 18px;
+    margin-bottom: 10px;
+    page-break-after: avoid;
+}
+
+h4 {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #555;
+    margin-top: 14px;
+    margin-bottom: 8px;
+}
+
+h5, h6 {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: #666;
+    margin-top: 12px;
+    margin-bottom: 6px;
+}
+
+/* ========== 段落样式 ========== */
+p {
+    margin: 8px 0;
+    text-indent: 0;
+    orphans: 3;
+    widows: 3;
+}
+
+/* ========== 列表样式 ========== */
+ul, ol {
+    margin: 10px 0;
+    padding-left: 28px;
+}
+
+li {
+    margin: 6px 0;
+    line-height: 1.6;
+}
+
+ul ul, ol ol, ul ol, ol ul {
+    margin: 4px 0;
+}
+
+/* ========== 表格样式 ========== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 9.5pt;
+    page-break-inside: avoid;
+}
+
+thead {
+    display: table-header-group;
+}
+
+th {
+    background: linear-gradient(to bottom, #3498db, #2980b9);
+    color: white;
+    padding: 10px 8px;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid #2980b9;
+}
+
+td {
+    padding: 8px;
+    border: 1px solid #ddd;
+    vertical-align: top;
+}
+
+tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+tr:hover {
+    background-color: #e8f4f8;
+}
+
+/* 表格内的链接样式 */
+table a {
+    color: #2980b9;
+    font-weight: 500;
+    text-decoration: underline;  /* 表格中的链接也添加下划线 */
+}
+
+/* ========== 链接样式 ========== */
+a {
+    color: #3498db;
+    text-decoration: underline;  /* 添加下划线，方便识别可点击链接 */
+    word-wrap: break-word;
+}
+
+/* ========== 代码样式 ========== */
+code {
+    background-color: #f4f4f4;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "Monaco", "Menlo", "Consolas", "Courier New", monospace;
+    font-size: 9pt;
+    color: #c7254e;
+}
+
+pre {
+    background-color: #f7f7f7;
+    border: 1px solid #e1e1e1;
+    border-radius: 4px;
+    padding: 12px;
+    overflow-x: auto;
+    font-family: "Monaco", "Menlo", "Consolas", "Courier New", monospace;
+    font-size: 8.5pt;
+    line-height: 1.5;
+    page-break-inside: avoid;
+}
+
+pre code {
+    background: none;
+    padding: 0;
+    color: #333;
+}
+
+/* ========== 引用样式 ========== */
+blockquote {
+    border-left: 4px solid #3498db;
+    padding-left: 16px;
+    margin: 16px 0;
+    color: #555;
+    font-style: italic;
+    background-color: #f9f9f9;
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+}
+
+/* ========== 分割线 ========== */
+hr {
+    border: none;
+    border-top: 2px solid #e1e4e8;
+    margin: 24px 0;
+}
+
+/* ========== 图片样式 ========== */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 16px auto;
+    page-break-inside: avoid;
+}
+
+/* ========== 强调样式 ========== */
+strong, b {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+em, i {
+    font-style: italic;
+    color: #555;
+}
+
+/* ========== Emoji 样式 ========== */
+/* 确保 emoji 正确显示 */
+.emoji {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+/* ========== 特殊内容样式 ========== */
+/* 警告框 */
+.warning {
+    background-color: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px;
+    margin: 16px 0;
+    border-radius: 0 4px 4px 0;
+}
+
+/* 提示框 */
+.tip {
+    background-color: #d1ecf1;
+    border-left: 4px solid #17a2b8;
+    padding: 12px;
+    margin: 16px 0;
+    border-radius: 0 4px 4px 0;
+}
+
+/* 成功框 */
+.success {
+    background-color: #d4edda;
+    border-left: 4px solid #28a745;
+    padding: 12px;
+    margin: 16px 0;
+    border-radius: 0 4px 4px 0;
+}
+
+/* ========== 打印优化 ========== */
+/* 避免标题、代码块等在页面边界断开 */
+h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+}
+
+pre, blockquote, table {
+    page-break-inside: avoid;
+}
+
+/* 避免孤行和寡行 */
+p {
+    orphans: 3;
+    widows: 3;
+}

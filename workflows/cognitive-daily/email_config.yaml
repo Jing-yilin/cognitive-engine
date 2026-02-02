@@ -1,0 +1,35 @@
+# 认知日报邮件配置
+# 用于自动发送 PDF 日报到指定邮箱
+
+# 发件人配置
+sender:
+  email: yilin.jing.uk@gmail.com
+  # app_password 可以配置在这里，或者通过环境变量 GMAIL_APP_PASSWORD 设置（推荐）
+  # app_password: "your-16-digit-app-password-here"
+
+# 收件人配置（支持多个）
+recipients:
+  - yilin.jing.uk@gmail.com
+  - xpliu1424@gmail.com
+  - moonlight_0201@163.com
+  - 3067341525@qq.com
+  - sue.su@westsummitcap.com
+  - dr.zekunguo@gmail.com
+  - wx.michelle.yang@gmail.com
+
+# 邮件内容配置
+email:
+  subject_template: "认知日报 - {date}"
+  
+  body_template: |
+    {date} 认知日报总结：
+    
+    {summary}
+    
+    详细内容请查看附件中的 PDF 文件。
+    
+    ---
+    自动生成于认知引擎
+  
+  # 是否包含 Markdown 版本作为附件
+  attach_markdown: false
