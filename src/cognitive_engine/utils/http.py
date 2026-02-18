@@ -39,7 +39,7 @@ class HTTPClient:
         """GET request returning JSON"""
         async with self.session.get(url, **kwargs) as resp:
             resp.raise_for_status()
-            return await resp.json()
+            return await resp.json(content_type=None)
     
     async def get_bytes(self, url: str, **kwargs) -> bytes:
         """GET request returning bytes"""
