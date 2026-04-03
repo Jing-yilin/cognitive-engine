@@ -20,8 +20,7 @@ from claude_agent_sdk import (
 
 from tools import cognitive_daily_tools
 
-# 简化的 System Prompt
-SIMPLIFIED_SYSTEM_PROMPT = """你是认知日报生成助手，负责生成中文 AI 领域认知日报。
+SYSTEM_PROMPT = """你是认知日报生成助手，负责生成中文 AI 领域认知日报。
 
 ## 数据说明
 
@@ -34,46 +33,99 @@ SIMPLIFIED_SYSTEM_PROMPT = """你是认知日报生成助手，负责生成中�
 - **twitter**: 推文
 - **youtube**: 视频（transcript_file 路径）
 
-## Markdown 附件
+## 工作流程（3-5 轮）
 
-对于标注了文件路径的项目（如 `readme_file`、`discussion_file`），你可以：
-1. 使用 `Read` 工具读取这些 markdown 文件
+### 阶段 1: 可选深入阅读（0-2 轮）
+1. 从 TOON context 中识别 2-3 个最重要/最热门的项目
+2. 使用 `Read` 读取它们的 markdown 文件（readme_file、discussion_file 等）
 
-## 工作流程（5-8 轮）
+### 阶段 2: 生成日报（1 轮）
+3. 基于 TOON context（+ 可选的详细内容）生成完整日报
+4. 调用 `save_daily_report({"date": "...", "content": "..."})` 保存
+   - **严禁**使用 Write、Bash 或任何其他工具写文件
 
-### 阶段 1: 理解格式（1 轮）
-1. 调用 `read_reference_daily({"reference_date": "2026-01-23"})` 了解格式
+## 日报格式模板
 
-### 阶段 2: 可选深入阅读（0-3 轮）
-2. 从 TOON context 中识别重要或热门的项目
-3. 使用 `Read` 读取它们的 markdown 文件
-   - 例：Read(data/github/content/github_KeygraphHQ_shannon.md)
+严格按以下结构生成，使用中文：
 
-### 阶段 3: 生成日报（1 轮）
-4. 基于 TOON context（+ 可选的详细内容）生成完整日报
-5. 调用 `save_daily_report({"date": "...", "content": "..."})`
+```
+# 认知日报 YYYY-MM-DD
 
-## 格式要求
+## 总结
 
-严格参考 `dailys/daily-2026-01-23.md`：
-- **总结**（3-4段）：趋势分析
-- **新产品**：分类表格，链接到官网
-- **新研究**（7-8篇）：论文标题 + arXiv 链接 + 要点
-- **新认知**（10-11个）：引用 + 来源链接
-- **值得关注的公司/人物**：深度介绍
-- **建议尝试的资源**
-- **行业动态**
+3-4 段趋势分析，概括当日 AI 领域焦点方向。加粗关键词。
+
+---
+
+## 新产品
+
+按类别分组（如 AI 开发工具、AI 生产力工具、前沿探索），每组一个表格：
+
+| 产品 | 说明 | 来源 |
+|------|------|------|
+| [产品名](官网URL) | 一句话说明 | Product Hunt (XX票) / Hacker News |
+
+---
+
+## 新研究
+
+### 重点论文
+
+7-8 篇，格式：
+
+**1. [论文标题](https://arxiv.org/abs/XXXX.XXXXX)**
+- 核心贡献要点 1
+- 核心贡献要点 2
+- 关键指标/数据
+
+---
+
+## 新认知
+
+分组（如 AI 行业趋势、工程实践、思维模型），每条格式：
+
+**1. 标题**
+> 引用原文或核心观点概括
+> — [来源作者/平台](URL)
+
+---
+
+## 值得关注的公司/创业团队/人物
+
+按类型分组（融资与并购、中国 AI 创新者、前沿研究者、观点领袖、新锐创业产品等）。
+每个条目深度介绍：背景、团队、代表作、为什么重要。
+
+---
+
+## 建议尝试的资源
+
+分为：本周必看视频、本周必读、本周必试工具、有趣项目。
+每条包含标题链接 + 一句话说明。
+
+---
+
+## 行业动态
+
+- **[事件标题](URL)** — 一句话描述
+- ...
+
+---
+
+*数据来源: arXiv, GitHub, Hacker News, Hugging Face, Product Hunt, Reddit, Twitter, YouTube*
+*收集时间: YYYY-MM-DD*
+```
 
 ## 链接原则
 
-- ✅ **正确**：arxiv.org、github.com、产品官网
+- ✅ **正确**：arxiv.org、github.com、产品官网、原始新闻源
 - ❌ **禁止**：producthunt.com/products/*、reddit.com/r/*/comments/*
 
 ## 可用工具
 
-1. **read_reference_daily** - 读取参考日报
-2. **save_daily_report** - 保存日报
-3. **Read** (内置) - 读取 markdown 附件（仅重要项目）
+1. **save_daily_report** - 保存日报（**唯一**允许的写文件方式）
+2. **Read** (内置) - 读取 markdown 附件（仅 2-3 个最重要项目）
+
+**重要**：禁止使用 Write、Bash、Edit 等工具。日报必须通过 `save_daily_report` 保存。
 """
 
 
@@ -101,9 +153,7 @@ async def main():
     # 构建包含 TOON context 的 prompt
     prompt = f"""请基于以下 TOON 格式数据生成 {date} 的认知日报。
 
-参考格式：dailys/daily-2026-01-23.md
-
-确保所有链接都是原始资源（GitHub、arXiv、产品官网），不要使用二手平台链接。
+按 system prompt 中的日报格式模板生成。确保所有链接都是原始资源（GitHub、arXiv、产品官网），不要使用二手平台链接。
 
 对于标注了 markdown 文件路径的重要项目（readme_file、discussion_file 等），你可以使用 Read 工具读取详细内容（限 2-3 个最重要的）。
 
@@ -114,28 +164,25 @@ async def main():
 ```
 """
     
-    # Auth: prefer CLAUDE_CODE_OAUTH_TOKEN, fallback to ANTHROPIC_API_KEY
-    agent_env = {}
-    if oauth_token := os.environ.get("CLAUDE_CODE_OAUTH_TOKEN"):
-        agent_env["CLAUDE_CODE_OAUTH_TOKEN"] = oauth_token
-        print("[INFO] Using CLAUDE_CODE_OAUTH_TOKEN for authentication")
-    elif api_key := os.environ.get("ANTHROPIC_API_KEY"):
-        agent_env["ANTHROPIC_API_KEY"] = api_key
+    # Auth: Bedrock via env (CLAUDE_CODE_USE_BEDROCK, AWS_REGION, ANTHROPIC_MODEL)
+    # These are inherited from the shell environment automatically by the SDK.
+    if os.environ.get("CLAUDE_CODE_USE_BEDROCK") == "1":
+        print(f"[INFO] Using Bedrock (model={os.environ.get('ANTHROPIC_MODEL', 'default')}, region={os.environ.get('AWS_REGION', 'default')})")
+    elif os.environ.get("ANTHROPIC_API_KEY"):
         print("[INFO] Using ANTHROPIC_API_KEY for authentication")
     else:
-        print("[WARN] No CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY found in environment")
+        print("[WARN] No Bedrock or ANTHROPIC_API_KEY configured")
 
     options = ClaudeAgentOptions(
-        system_prompt=SIMPLIFIED_SYSTEM_PROMPT,
+        system_prompt=SYSTEM_PROMPT,
+        model="sonnet",
         mcp_servers={"tools": cognitive_daily_tools},
         allowed_tools=[
-            "mcp__tools__read_reference_daily",
             "mcp__tools__save_daily_report",
             "Read",  # 用于读取 markdown 附件
         ],
         permission_mode="acceptEdits",
-        max_turns=15,  # 从 60 降到 15
-        env=agent_env,
+        max_turns=15,
     )
     
     print(f"[INFO] Starting agent...")

@@ -1,8 +1,14 @@
 """RSS/Newsletter collector"""
+import hashlib
 import xml.etree.ElementTree as ET
 from html import unescape
 import re
 from .base import BaseCollector
+
+
+def _stable_hash(s: str) -> int:
+    """Deterministic hash that doesn't change across Python runs."""
+    return int(hashlib.md5(s.encode()).hexdigest()[:8], 16)
 
 
 class RSSCollector(BaseCollector):
@@ -77,7 +83,7 @@ class RSSCollector(BaseCollector):
             link_url = link.text if link is not None else ""
             
             items.append({
-                "id": f"{feed_name}_{hash(link_url or (title.text if title is not None else '')) % 10000000}",
+                "id": f"{feed_name}_{_stable_hash(link_url or (title.text if title is not None else ''))}",
                 "type": "article",
                 "title": self._clean_text(title.text if title is not None else ""),
                 "content": self._clean_html(description.text if description is not None else ""),
@@ -126,7 +132,7 @@ class RSSCollector(BaseCollector):
             link_url = link.text if link is not None else ""
             
             items.append({
-                "id": f"{feed_name}_{hash(link_url or (title.text if title is not None else '')) % 10000000}",
+                "id": f"{feed_name}_{_stable_hash(link_url or (title.text if title is not None else ''))}",
                 "type": "article",
                 "title": self._clean_text(title.text if title is not None else ""),
                 "content": full_content,
@@ -193,7 +199,7 @@ class RSSCollector(BaseCollector):
                 full_content = self._clean_html(summary.text)
             
             items.append({
-                "id": f"{feed_name}_{hash(link_url or (title.text if title is not None else '')) % 10000000}",
+                "id": f"{feed_name}_{_stable_hash(link_url or (title.text if title is not None else ''))}",
                 "type": "article",
                 "title": self._clean_text(title.text if title is not None else ""),
                 "content": full_content,
@@ -226,7 +232,7 @@ class RSSCollector(BaseCollector):
                 
                 if title:
                     items.append({
-                        "id": f"{feed_name}_{hash(link or title) % 10000000}",
+                        "id": f"{feed_name}_{_stable_hash(link or title)}",
                         "type": "article",
                         "title": self._clean_text(title),
                         "content": "",
