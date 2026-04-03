@@ -94,8 +94,14 @@ def md_to_pdf(md_file: Path, pdf_file: Path, css_file: Path | None = None):
     try:
         # 使用 Chrome 无头打印生成 PDF
         print(f"📝 生成 PDF: {pdf_file}")
+        import shutil
+        import sys
+        if sys.platform == 'darwin':
+            chrome_bin = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+        else:
+            chrome_bin = shutil.which('chromium') or shutil.which('chromium-browser') or shutil.which('google-chrome') or 'chromium'
         chrome_cmd = [
-            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+            chrome_bin,
             '--headless',
             '--disable-gpu',
             '--print-to-pdf=' + str(pdf_file.absolute()),
