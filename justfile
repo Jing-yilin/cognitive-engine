@@ -115,6 +115,27 @@ run-all:
 	@just send-email
 	@echo "=== 运行完成 ==="
 
+# 生成指定日期的认知日报并转换为 PDF
+generate-daily-pdf-date DATE:
+	#!/usr/bin/env sh
+	echo "=== 生成 {{DATE}} 认知日报（Markdown + PDF）==="
+	if [ -f .env ]; then
+		export $(cat .env | grep -v '^#' | xargs)
+	fi
+	uv run python workflows/cognitive-daily/main_agent.py --date {{DATE}}
+	echo ""
+	echo "=== 转换为 PDF ==="
+	uv run python workflows/cognitive-daily/md_to_pdf.py dailys/daily-{{DATE}}.md
+
+# 发送指定日期的日报 PDF 邮件
+send-email-date DATE:
+	#!/usr/bin/env sh
+	echo "=== 发送 {{DATE}} 日报邮件 ==="
+	if [ -f .env ]; then
+		export $(cat .env | grep -v '^#' | xargs)
+	fi
+	uv run python workflows/cognitive-daily/send_email.py dailys/daily-{{DATE}}.pdf --date {{DATE}}
+
 # 运行全部完整流程
 run-all-date DATE:
 	@echo "=== 运行全部完整流程 ==="

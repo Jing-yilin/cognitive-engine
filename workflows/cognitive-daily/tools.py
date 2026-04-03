@@ -208,5 +208,11 @@ async def save_daily_report(args: dict) -> dict:
 # 创建 MCP Server
 cognitive_daily_tools = create_sdk_mcp_server(
     "cognitive-daily-tools",
-    "Tools for generating cognitive daily reports"
+    tools=[
+        read_reference_daily,
+        read_latest_data,
+        read_content_file,
+        extract_original_links,
+        save_daily_report,
+    ]
 )
