@@ -17,6 +17,8 @@
     python md_to_pdf.py ../../dailys/daily-2026-01-28.md --css css/custom.css
 """
 
+import os
+import shutil
 import sys
 import subprocess
 import tempfile
@@ -27,6 +29,20 @@ from markdown import markdown
 SCRIPT_DIR = Path(__file__).parent
 DEFAULT_CSS_DIR = SCRIPT_DIR / 'css'
 DEFAULT_CSS_FILE = DEFAULT_CSS_DIR / 'default.css'
+
+
+def _find_chrome() -> str:
+    """Find Chrome/Chromium binary. Configurable via CHROME_BIN env var."""
+    if env_bin := os.environ.get("CHROME_BIN"):
+        return env_bin
+    if sys.platform == "darwin":
+        return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    return (
+        shutil.which("chromium")
+        or shutil.which("chromium-browser")
+        or shutil.which("google-chrome")
+        or "chromium"
+    )
 
 
 def md_to_pdf(md_file: Path, pdf_file: Path, css_file: Path | None = None):
@@ -94,14 +110,8 @@ def md_to_pdf(md_file: Path, pdf_file: Path, css_file: Path | None = None):
     try:
         # 使用 Chrome 无头打印生成 PDF
         print(f"📝 生成 PDF: {pdf_file}")
-        import shutil
-        import sys
-        if sys.platform == 'darwin':
-            chrome_bin = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-        else:
-            chrome_bin = shutil.which('chromium') or shutil.which('chromium-browser') or shutil.which('google-chrome') or 'chromium'
         chrome_cmd = [
-            chrome_bin,
+            _find_chrome(),
             '--headless',
             '--disable-gpu',
             '--print-to-pdf=' + str(pdf_file.absolute()),
