@@ -102,11 +102,10 @@ def md_to_pdf(md_file: Path, pdf_file: Path, css_file: Path | None = None):
 </body>
 </html>'''
     
-    # 写入临时 HTML 文件
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.html', delete=False, encoding='utf-8') as tmp:
-        tmp.write(full_html)
-        tmp_html_path = tmp.name
-    
+    # 写入临时 HTML 文件（放在输出目录旁边，避免 snap 沙箱无法读取 /tmp）
+    tmp_html_path = str(pdf_file.absolute().with_suffix('.tmp.html'))
+    Path(tmp_html_path).write_text(full_html, encoding='utf-8')
+
     try:
         # 使用 Chrome 无头打印生成 PDF
         print(f"📝 生成 PDF: {pdf_file}")
@@ -114,6 +113,7 @@ def md_to_pdf(md_file: Path, pdf_file: Path, css_file: Path | None = None):
             _find_chrome(),
             '--headless',
             '--disable-gpu',
+            '--no-sandbox',
             '--print-to-pdf=' + str(pdf_file.absolute()),
             '--no-pdf-header-footer',
             '--print-to-pdf-no-header',
