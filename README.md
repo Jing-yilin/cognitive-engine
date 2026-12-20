@@ -38,7 +38,8 @@ cp .env.example .env
 |---------|---------------------|----------|
 | GitHub | `GITHUB_TOKEN` | Optional (higher rate limits) |
 | TranscriptAPI | `TRANSCRIPTAPI_KEY` | Optional (YouTube transcripts) |
-| Twitter | `TWITTER_API_KEY` | Required for Twitter |
+| Twitter | `BLIPBIRD_API_KEY` | Optional paid timeline reads. One first page per account, billed before date filtering and deduplication, with a minimum per successful request. |
+| Twitter (legacy) | `TWITTER_API_KEY` | Only used if the new key is absent. TwitterAPI.io has shut down. Leave both keys empty to skip Twitter. |
 | ProductHunt | `PRODUCTHUNT_API_KEY` | Optional |
 
 ## Usage
